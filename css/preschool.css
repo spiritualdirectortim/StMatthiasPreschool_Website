@@ -186,6 +186,10 @@ img.media-fill { width: 100%; height: auto; object-fit: cover; object-position: 
 /* Portrait photos lose too much height at 16:9, so phone and tablet heroes use 4:3. */
 @media (max-width: 1023px) { .page-hero-media { aspect-ratio: 4 / 3; } }
 img.section-media { display: block; }
+/* Tall photos whose subject runs top to bottom (the Faith & Values rosary): keep the
+   photo upright so nothing is cut off, and cap its width so it is never too tall.
+   --tall is the visible width / height, cropped just below the subject. */
+.section-intro .section-media.section-media-tall { aspect-ratio: var(--tall, 3 / 5); max-width: 22rem; }
 figure { margin: 0; }
 .figure-caption { margin-top: .6rem; font-size: var(--body-sm); color: var(--on-surface-variant); }
 
@@ -233,6 +237,11 @@ figure { margin: 0; }
   text-wrap: balance;
 }
 .home-hero h1 em { font-style: italic; font-weight: 400; color: var(--terracotta-deep); }
+/* The longer headline (11 words) runs smaller and wider so it stays at three or four lines. */
+.home-hero h1.is-long {
+  max-width: 15em;
+  font-size: clamp(2.2rem, 1.35rem + 3vw, 4.1rem); line-height: 1.02;
+}
 .home-hero .lede { max-width: 35rem; color: var(--navy); }
 .home-hero .btn-row { margin-top: var(--s-lg); }
 
@@ -249,7 +258,6 @@ figure { margin: 0; }
 .hero-facts dd { margin: .1rem 0 0; font-family: var(--font-display); font-size: var(--body-lg); line-height: 1.3; color: var(--navy); }
 .hero-facts .wide { grid-column: 1 / -1; }
 .hero-facts .nowrap { white-space: nowrap; }
-.hero-facts .link-arrow { margin-top: .75rem; font-size: var(--body-sm); color: var(--navy); text-decoration: underline; text-decoration-color: var(--terracotta); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 /* Right column: facts box at the top beside the headline; the pause button at the
    bottom, level with Schedule a Tour / See Programs by Age and flush right with the box. */
 .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-md); }
@@ -264,13 +272,12 @@ figure { margin: 0; }
   .hero-copy > h1 { grid-row: 2; }
   .hero-copy > .lede { grid-row: 3; }
   .hero-copy > .btn-row { grid-row: 4; }
-  /* Box is only as tall as its contents (the link sits ~46px under the address) and its
-     bottom lines up with the last line of the subtitle. */
+  /* Box is only as tall as its contents and its bottom lines up with the last line of
+     the subtitle. (No tuition link here: families find tuition after seeing the program.) */
   .hero-side .hero-facts {
     grid-column: 2; grid-row: 1 / 4; align-self: end; width: 17.5rem;
     display: flex; flex-direction: column;
   }
-  .hero-side .hero-facts .link-arrow { margin-top: 2.85rem; align-self: flex-start; }
   .hero-side .hero-toggle { grid-column: 2; grid-row: 4; justify-self: end; align-self: end; }
 }
 
@@ -475,14 +482,22 @@ img.person-photo { width: 4.5rem; height: 4.5rem; object-fit: cover; background:
   .mission-images { margin-bottom: var(--s-xl); }
   .mission-image:last-child { grid-column: auto; width: 100%; }  /* four photos: a 2 × 2 grid */
 }
-/* Home "Outdoor classroom": dark brown ground with light text.
-   On #2A170C: heading #FBFAF6 16.4:1, body #E9DECF 12.9:1, orange label #F9642C 5.6:1. */
-#outdoors { background: var(--navy-deep); color: var(--stone-parchment); }
-#outdoors .overline { color: var(--btn-orange); }
-#outdoors .h-xl { color: var(--stone-parchment); }
-#outdoors .copy { color: #E9DECF; }
-#outdoors .btn-secondary { --btn-fg: var(--stone-parchment); --btn-bd: rgba(251, 250, 246, .7); }
-#outdoors .btn-secondary:hover { --btn-bg: rgba(251, 250, 246, .12); --btn-bd: var(--stone-parchment); }
+/* Home "Outdoor classroom": a bright, sunlit ground (pale sunshine with a warm sun glow
+   in the top corner) and dark text, so the playground reads as open and full of light.
+   Worst case, under the glow (~#FEDF89): heading #1B1917 14:1, body #5A4A40 6.7:1,
+   green label #166B35 5.2:1. */
+#outdoors {
+  background:
+    radial-gradient(circle at 94% 6%, rgba(254, 201, 61, .55), rgba(254, 201, 61, 0) 45%),
+    linear-gradient(180deg, #FFF3C4 0%, #FFF9E8 100%);
+  color: #1B1917;
+}
+#outdoors .overline { color: #166B35; }
+#outdoors .h-xl { color: #1B1917; }
+#outdoors .copy { color: #5A4A40; }
+#outdoors .mosaic img { border: 5px solid #FFFFFF; box-shadow: 0 18px 40px -10px rgba(122, 74, 14, .28); }
+#outdoors .btn-secondary { --btn-fg: #1B1917; --btn-bd: rgba(27, 25, 23, .55); }
+#outdoors .btn-secondary:hover { --btn-bg: rgba(255, 255, 255, .7); --btn-bd: #1B1917; }
 
 /* Home: half the gap between Parent stories and Visit us. The gap was two section paddings
    plus ~28px of card spacing; each padding drops by (padding + 14px) / 2, halving the total. */
