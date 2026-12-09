@@ -19,6 +19,17 @@
     "parishUrl": "https://www.stmatthiasparish.org/",
     "tourHref": "/admissions/#tour"
   },
+  "seo": {
+    "_readme": "For search engines: the structured data (schema.org) in each page, plus sitemap.xml and robots.txt, all built by scripts/build.py. siteUrl is the one public address of the site, with no trailing slash; the same address is written by hand in each page's canonical and og: tags. latitude and longitude are 533 Canyon Road on the map.",
+    "siteUrl": "https://stmatthiaspreschool.org",
+    "description": "A full-day, year-round Catholic early education program for children ages 2 to 5, a ministry of St. Matthias Parish in the Archdiocese of San Francisco.",
+    "latitude": 37.4741,
+    "longitude": -122.2605,
+    "areaServed": ["Emerald Hills", "Redwood City", "San Mateo County"],
+    "image": "/images/share/home.jpg",
+    "logo": "/images/logo-preschool.jpg",
+    "parentName": "St. Matthias Catholic Church"
+  },
   "nav": [
     {
       "id": "about",

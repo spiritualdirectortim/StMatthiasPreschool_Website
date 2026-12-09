@@ -1,6 +1,6 @@
 # St. Matthias Preschool Website: Architecture and Maintenance
 
-Updated: 2026-11-05
+Updated: 2026-12-08
 Status: local build, not deployed. Replaces https://stmatthiaspreschool.org/ (eCatholic).
 Open questions and unconfirmed facts: `docs/needs-preschool-confirmation.md`.
 
@@ -12,7 +12,8 @@ The site uses the St. Matthias Parish website (`../St_Matthias_Website`) as its 
 
 | File | Source | Rule |
 |---|---|---|
-| `css/tokens.css` | Parish, unchanged | Colors, type scale, spacing, motion tokens. Copy over again when the parish updates it. |
+| `css/tokens.css` | Parish, unchanged | Typeface declarations (the files in `fonts/`), colors, type scale, spacing, motion tokens. Copy over again when the parish updates it. |
+| `fonts/` | Parish, unchanged | Newsreader and Source Sans 3, served from this site. Nothing loads from Google Fonts. |
 | `css/site.css` | Parish, unchanged | Header, dropdowns, drawer, buttons, cards, page hero, page grid, FAQ, footer, mission band, poster fan. |
 | `js/nav.js` | Parish, unchanged | Header scroll state, dropdown menus, mobile drawer. |
 | `css/preschool.css` | Preschool only | Home hero, age cards, video cards, tuition cards, steps, gallery, tour band. Adds one accent (`--sun`, from the preschool logo) for decoration only. |
@@ -35,6 +36,7 @@ New site: 5 topics plus one action, each a single page with anchored sections. L
 | `/admissions/` | Deciding and enrolling | `#tour` · `#tuition` · `#enroll` · `#faq` · `#after-preschool` |
 | `/families/` | Social proof and current families | `#stories` · `#staying-in-touch` · `#events` · `#workshops` |
 | `/privacy/` | Privacy Policy | Linked from the footer |
+| `404.html` | Not-found page | Shown for any address that does not exist. Not in the sitemap; `noindex`. |
 
 - Desktop bar: About Us ▾ · Programs ▾ · Enrichment ▾ · Admissions ▾ · Families ▾ · **Schedule a Tour** (the one filled button) · **St. Matthias Parish** (last; outline button, opens the parish site in a new tab; reads "Parish" between 1200 and 1359 px so the bar fits). This mirrors the parish site, whose last item is an outline "Preschool" button.
 - The drawer lists St. Matthias Parish after Families.
@@ -45,7 +47,7 @@ New site: 5 topics plus one action, each a single page with anchored sections. L
 
 ## 3. One source for shared pieces
 
-`data/site.json` holds the school facts, navigation and footer. `scripts/build.py` (Python 3, standard library only) writes the header, drawer and footer into every page between `<!-- build:header -->` / `<!-- /build:header -->` and `<!-- build:footer -->` / `<!-- /build:footer -->`. Never hand-edit inside the markers.
+`data/site.json` holds the school facts, navigation and footer. `scripts/build.py` (Python 3, standard library only) writes the header, drawer and footer into every page between `<!-- build:header -->` / `<!-- /build:header -->` and `<!-- build:footer -->` / `<!-- /build:footer -->`, and each page's structured data between `<!-- build:schema -->` markers in the `<head>`. It also writes `sitemap.xml` and `robots.txt`. Never hand-edit inside the markers or in those two files.
 
 ```bash
 python3 scripts/build.py           # regenerate pages
@@ -81,4 +83,27 @@ Run it from the project folder, then open http://127.0.0.1:8788/. Every route is
 
 ## 7. Deployment
 
-`.vercelignore` (same as the parish) keeps `docs/`, `data/`, `scripts/` and `.claude/` off the public site. The published site is the HTML pages plus `css/`, `js/` and `images/`.
+`.vercelignore` (same as the parish) keeps `docs/`, `data/`, `scripts/` and `.claude/` off the public site. The published site is the HTML pages plus `css/`, `js/`, `fonts/`, `images/`, `robots.txt` and `sitemap.xml`.
+
+## 8. Search engines (added 2026-12-08)
+
+Set up the same way as the parish site.
+
+| Piece | Where | Notes |
+|---|---|---|
+| Title and description | each page's `<head>`, written by hand | Titles stay at 60 characters or fewer and descriptions at 155 or fewer, so Google shows them whole. Each names what a parent would search for (toddler, preschool, pre-K, tuition, Redwood City). |
+| Canonical address and sharing (Open Graph) tags | each page's `<head>`, written by hand | `rel="canonical"` and `og:url` give the one true address of the page. `og:title` and `og:description` repeat the title and description. |
+| Structured data (schema.org) | `<!-- build:schema -->` in each page's `<head>`, written by `scripts/build.py` | Homepage: the preschool (name, address, phone, hours, map position, parent parish) from `data/site.json`, `school` and `seo`. Other pages: breadcrumb. Admissions also gets the questions and answers, read from the page's own FAQ, so changing an answer on the page changes it for search engines on the next build. |
+| `sitemap.xml`, `robots.txt` | site root, written by `scripts/build.py` | The sitemap lists every page in the script's `PAGES` except the not-found page. |
+| Redirects, trailing-slash rule, caching, `noindex` on any `vercel.app` address | `vercel.json` | Each old eCatholic address redirects with and without a final slash. Only the real domain is indexed. |
+| Fonts | `fonts/`, declared at the top of `css/tokens.css` | Served from this site, so pages no longer wait on Google Fonts. The Privacy Policy says so. |
+| Not-found page | `404.html` | Built like the other pages (header and footer), `noindex`. |
+| Alt text | the `alt` attribute on each photo | Describes what is in the photo. Decorative repeats (the photo flight, video thumbnails, staff portraits beside the name) keep `alt=""` on purpose. |
+
+The site's address appears in two places: `seo.siteUrl` in `data/site.json` (structured data, sitemap, robots) and the hand-written canonical and `og:` lines in each page. If the site launches on a different address, including `www.`, change both.
+
+After launch (these cannot be done from the code):
+
+1. Add the site in Google Search Console and submit `https://stmatthiaspreschool.org/sitemap.xml`.
+2. Claim or update the Google Business Profile for St. Matthias Preschool. For "preschool near me" searches this matters more than anything on the site. Name, address, phone and hours must match the site exactly.
+3. Ask the parish and St. Charles School sites to keep linking to the preschool's homepage.

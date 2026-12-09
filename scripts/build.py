@@ -7,8 +7,12 @@ The header, mobile drawer and footer live between marker comments:
 
     <!-- build:NAME -->  ...generated...  <!-- /build:NAME -->
 
+Each page's structured data for search engines (schema.org) lives between
+<!-- build:schema --> markers in its <head>. sitemap.xml and robots.txt at the
+site root are written whole.
+
 Source (edit this, never the generated HTML):
-    data/site.json   school facts, navigation, footer
+    data/site.json   school facts, navigation, footer, and the "seo" block
 
 Usage:
     python3 scripts/build.py           rewrite the pages
@@ -22,7 +26,7 @@ import json
 import re
 import sys
 from datetime import date
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,6 +41,7 @@ PAGES = {
     "admissions/index.html": "admissions",
     "families/index.html": "families",
     "privacy/index.html": None,
+    "404.html": None,   # shown for any address that does not exist; kept out of search results
 }
 
 CHEVRON = (
@@ -213,6 +218,129 @@ def footer(site):
 </footer>"""
 
 
+# ---------------------------------------------------------------- search engines
+
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+NO_SCHEMA = {"404.html"}   # pages search engines are told to skip
+PAGE_PATHS = {rel: "/" + rel[:-len("index.html")] for rel in PAGES if rel.endswith("index.html")}
+
+
+def jsonld(data):
+    """One <script type="application/ld+json"> block for the page head."""
+    text = json.dumps(data, indent=2, ensure_ascii=False).replace("</", "<\\/")
+    return '<script type="application/ld+json">\n%s\n</script>' % text
+
+
+def site_url(site, path="/"):
+    return site["seo"]["siteUrl"] + path
+
+
+def clock(text):
+    """'7:30 a.m.' -> '07:30', '5:30 p.m.' -> '17:30'."""
+    m = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.m\.", text.strip())
+    if not m:
+        sys.exit(f'data/site.json: cannot read the time "{text}" (write it like "7:30 a.m.")')
+    hour = int(m.group(1)) % 12 + (12 if m.group(3) == "p" else 0)
+    return "%02d:%s" % (hour, m.group(2) or "00")
+
+
+def opening_hours(s):
+    """school.days ('Monday–Friday') and school.hours ('7:30 a.m.–5:30 p.m.') in the form search engines read."""
+    first, _, last = s["days"].partition("–")
+    opens, _, closes = s["hours"].partition("–")
+    if first not in DAYS or (last or first) not in DAYS:
+        sys.exit(f'data/site.json: cannot read the days "{s["days"]}" (write them like "Monday–Friday")')
+    span = DAYS[DAYS.index(first):DAYS.index(last or first) + 1]
+    return [{"@type": "OpeningHoursSpecification", "dayOfWeek": span, "opens": clock(opens), "closes": clock(closes)}]
+
+
+def school_schema(site):
+    """The preschool itself: who we are, where, how to reach us, and when we are open."""
+    s, seo = site["school"], site["seo"]
+    digits = re.sub(r"\D", "", s["phoneHref"])
+    return {
+        "@type": ["Preschool", "ChildCare"],
+        "@id": site_url(site, "/#preschool"),
+        "name": s["name"],
+        "description": seo["description"],
+        "url": site_url(site),
+        "telephone": "+%s-%s-%s-%s" % (digits[:-10], digits[-10:-7], digits[-7:-4], digits[-4:]),
+        "email": s["email"],
+        "address": {"@type": "PostalAddress", "streetAddress": s["street"], "addressLocality": s["city"],
+                    "addressRegion": s["region"], "postalCode": s["postalCode"], "addressCountry": "US"},
+        "geo": {"@type": "GeoCoordinates", "latitude": seo["latitude"], "longitude": seo["longitude"]},
+        "hasMap": s["directionsUrl"],
+        "image": site_url(site, seo["image"]),
+        "logo": site_url(site, seo["logo"]),
+        "areaServed": seo["areaServed"],
+        "openingHoursSpecification": opening_hours(s),
+        "parentOrganization": {"@type": "CatholicChurch", "@id": s["parishUrl"] + "#church",
+                               "name": seo["parentName"], "url": s["parishUrl"]},
+    }
+
+
+def page_label(site, rel):
+    for item in site["nav"] + site["footer"]["takeAction"]:
+        if item["href"] == PAGE_PATHS[rel]:
+            return item["label"]
+    sys.exit(f"{rel}: no navigation or footer label for its breadcrumb")
+
+
+def breadcrumb_schema(site, rel):
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": site_url(site)},
+            {"@type": "ListItem", "position": 2, "name": page_label(site, rel), "item": site_url(site, PAGE_PATHS[rel])},
+        ],
+    }
+
+
+def plain(fragment):
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", fragment))).strip()
+
+
+def faq_schema(html):
+    """Questions and answers, read from the page's own <details> blocks so the two never drift.
+    A paragraph that is only a link ("See tuition details") is left out of the answer."""
+    pairs = re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*<div class="answer">(.*?)</div>\s*</details>', html, re.S)
+    out = []
+    for question, answer in pairs:
+        paras = [p for p in re.findall(r"<p[^>]*>(.*?)</p>", answer, re.S)
+                 if not re.fullmatch(r"\s*<a\b[^>]*>.*?</a>\s*", p, re.S)]
+        text = " ".join(plain(p) for p in paras)
+        if text:
+            out.append({"@type": "Question", "name": plain(question),
+                        "acceptedAnswer": {"@type": "Answer", "text": text}})
+    return {"@type": "FAQPage", "mainEntity": out} if out else None
+
+
+def render_schema(site, rel, html):
+    if rel == "index.html":
+        graph = [school_schema(site),
+                 {"@type": "WebSite", "@id": site_url(site, "/#website"), "url": site_url(site),
+                  "name": site["school"]["name"], "publisher": {"@id": site_url(site, "/#preschool")}}]
+    else:
+        graph = [breadcrumb_schema(site, rel)]
+        faq = faq_schema(html)
+        if faq:
+            graph.append(faq)
+    return jsonld({"@context": "https://schema.org", "@graph": graph})
+
+
+def sitemap(site):
+    urls = "\n".join(f"  <url><loc>{e(site_url(site, PAGE_PATHS[rel]))}</loc></url>" for rel in PAGES if rel in PAGE_PATHS)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "\n</urlset>\n")
+
+
+def robots(site):
+    s = site["school"]
+    return f"# {s['name']}, {s['city']}\nUser-agent: *\nAllow: /\n\nSitemap: {site_url(site, '/sitemap.xml')}\n"
+
+
+# ---------------------------------------------------------------- main
+
 def replace_region(html, name, content, page):
     pattern = re.compile(rf"(<!-- build:{name} -->\n).*?(<!-- /build:{name} -->)", re.S)
     if not pattern.search(html):
@@ -234,10 +362,18 @@ def main():
         html = path.read_text(encoding="utf-8")
         out = replace_region(html, "header", header(site, current), page)
         out = replace_region(out, "footer", footer(site), page)
+        if page not in NO_SCHEMA:
+            out = replace_region(out, "schema", render_schema(site, page, out), page)
         if out != html:
             stale.append(page)
             if not args.check:
                 path.write_text(out, encoding="utf-8")
+    for name, text in (("sitemap.xml", sitemap(site)), ("robots.txt", robots(site))):
+        path = ROOT / name
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            stale.append(name)
+            if not args.check:
+                path.write_text(text, encoding="utf-8")
     if args.check:
         if stale:
             print("Out of date: " + ", ".join(stale))

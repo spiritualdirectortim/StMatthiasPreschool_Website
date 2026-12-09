@@ -1,0 +1,5 @@
+# St. Matthias Preschool, Redwood City
+User-agent: *
+Allow: /
+
+Sitemap: https://stmatthiaspreschool.org/sitemap.xml

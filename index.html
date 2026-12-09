@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>St. Matthias Preschool | Catholic Preschool for Ages 2–5 in Redwood City</title>
-  <meta name="description" content="A full-day, year-round Catholic preschool for ages 2 to 5 in Redwood City. Play-based learning, a park-like playground, music, STEM, Spanish and gardening. Open Monday–Friday, 7:30 a.m.–5:30 p.m. Schedule a tour.">
+  <title>St. Matthias Preschool | Catholic Preschool in Redwood City</title>
+  <meta name="description" content="Full-day, year-round Catholic preschool in Redwood City, ages 2–5. Play-based learning, a park-like playground, music, STEM and Spanish. Schedule a tour.">
+  <link rel="canonical" href="https://stmatthiaspreschool.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="St. Matthias Preschool">
-  <meta property="og:title" content="St. Matthias Preschool, Redwood City">
-  <meta property="og:description" content="Full-day, year-round Catholic preschool for ages 2 to 5, with a park-sized playground and learning that feels like play.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://stmatthiaspreschool.org/">
+  <meta property="og:title" content="St. Matthias Preschool | Catholic Preschool in Redwood City">
+  <meta property="og:description" content="Full-day, year-round Catholic preschool in Redwood City, ages 2–5. Play-based learning, a park-like playground, music, STEM and Spanish. Schedule a tour.">
   <meta property="og:image" content="https://stmatthiaspreschool.org/images/share/home.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -17,43 +20,83 @@
   <meta name="theme-color" content="#1F3044">
   <link rel="icon" href="/images/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="preload" href="/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/preschool.css">
   <link rel="preload" as="image" href="/images/photos/hero-circle-time.jpg">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Preschool",
-    "name": "St. Matthias Preschool",
-    "description": "A full-day, year-round Catholic early education program for children ages 2 to 5, a ministry of St. Matthias Parish in the Archdiocese of San Francisco.",
-    "telephone": "+1-650-367-1320",
-    "email": "rosemary@stmatthiasparish.org",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "533 Canyon Road",
-      "addressLocality": "Redwood City",
-      "addressRegion": "CA",
-      "postalCode": "94062",
-      "addressCountry": "US"
+<!-- build:schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "Preschool",
+        "ChildCare"
+      ],
+      "@id": "https://stmatthiaspreschool.org/#preschool",
+      "name": "St. Matthias Preschool",
+      "description": "A full-day, year-round Catholic early education program for children ages 2 to 5, a ministry of St. Matthias Parish in the Archdiocese of San Francisco.",
+      "url": "https://stmatthiaspreschool.org/",
+      "telephone": "+1-650-367-1320",
+      "email": "rosemary@stmatthiasparish.org",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "533 Canyon Road",
+        "addressLocality": "Redwood City",
+        "addressRegion": "CA",
+        "postalCode": "94062",
+        "addressCountry": "US"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 37.4741,
+        "longitude": -122.2605
+      },
+      "hasMap": "https://www.google.com/maps/dir/?api=1&destination=533+Canyon+Road,+Redwood+City,+CA+94062",
+      "image": "https://stmatthiaspreschool.org/images/share/home.jpg",
+      "logo": "https://stmatthiaspreschool.org/images/logo-preschool.jpg",
+      "areaServed": [
+        "Emerald Hills",
+        "Redwood City",
+        "San Mateo County"
+      ],
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+          ],
+          "opens": "07:30",
+          "closes": "17:30"
+        }
+      ],
+      "parentOrganization": {
+        "@type": "CatholicChurch",
+        "@id": "https://www.stmatthiasparish.org/#church",
+        "name": "St. Matthias Catholic Church",
+        "url": "https://www.stmatthiasparish.org/"
+      }
     },
-    "openingHoursSpecification": [{
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      "opens": "07:30",
-      "closes": "17:30"
-    }],
-    "parentOrganization": {
-      "@type": "Church",
-      "name": "St. Matthias Catholic Church",
-      "url": "https://www.stmatthiasparish.org/"
+    {
+      "@type": "WebSite",
+      "@id": "https://stmatthiaspreschool.org/#website",
+      "url": "https://stmatthiaspreschool.org/",
+      "name": "St. Matthias Preschool",
+      "publisher": {
+        "@id": "https://stmatthiaspreschool.org/#preschool"
+      }
     }
-  }
-  </script>
+  ]
+}
+</script>
+<!-- /build:schema -->
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

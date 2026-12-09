@@ -1,6 +1,6 @@
 # St. Matthias Preschool website: items to confirm
 
-Updated: 2026-11-18
+Updated: 2026-12-08
 Every fact on the new site comes from the live site (stmatthiaspreschool.org, captured 2026-11-05 into `docs/source-content/`) or the parish website. Nothing was invented. These items need a decision or a fact from the preschool before launch.
 
 ## A. Wording that speaks for a person or the school
@@ -31,5 +31,7 @@ Every fact on the new site comes from the live site (stmatthiaspreschool.org, ca
 
 ## D. Launch
 
-18. **Domain and redirects.** `vercel.json` redirects all 31 old eCatholic page URLs to their new homes, so bookmarks and search results keep working once stmatthiaspreschool.org points here. Link previews (the picture shown when a page is shared by text, email or social media) use full `https://stmatthiaspreschool.org/images/share/…` addresses, so they appear only after the domain points to the new site. If the site launches on a different domain, update the `og:image` lines in all seven pages.
+18. **Domain and redirects.** `vercel.json` redirects all 31 old eCatholic page URLs to their new homes, so bookmarks and search results keep working once stmatthiaspreschool.org points here. Link previews (the picture shown when a page is shared by text, email or social media) use full `https://stmatthiaspreschool.org/images/share/…` addresses, so they appear only after the domain points to the new site. If the site launches on a different address (including `www.`), change `seo.siteUrl` in `data/site.json`, run the build, and change the canonical and `og:` lines in all seven pages.
 19. **Tuition** is shown as "updated July 6, 2026." Update `admissions/index.html` and the FAQ together when rates change.
+20. **Google Business Profile and Search Console.** After launch, someone with the preschool's Google account should claim or update the Google Business Profile (name, address, phone and hours matching the site) and submit the sitemap in Google Search Console. See `docs/site-architecture.md`, section 8.
+21. **Map position.** The structured data places the preschool at 37.4741, -122.2605 (533 Canyon Road, from OpenStreetMap). Confirm the pin sits on the preschool.
