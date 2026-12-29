@@ -404,6 +404,9 @@ img.mission-image { height: auto; }
 .price-card h3 { margin-top: .25rem; font-size: var(--headline-sm); color: var(--navy); }
 .price { margin-top: .7rem; font-family: var(--font-display); font-size: var(--headline-xl); line-height: 1; color: var(--navy); }
 .price small { font-family: var(--font-body); font-size: var(--body-md); color: var(--on-surface-variant); }
+.price-card .price-card-total { margin-top: .7rem; font-size: var(--label-md); line-height: 1.5; color: var(--on-surface-variant); }
+.price-card-total em { display: block; font-style: italic; color: var(--on-surface); }
+.page-grid > .section-intro .fine-print { max-width: 24rem; margin-top: .9rem; font-size: var(--label-md); line-height: 1.5; }
 .price-card dl { display: grid; gap: .45rem; margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--warm-border); font-size: var(--body-md); }
 .price-card dl div { display: flex; justify-content: space-between; gap: 1rem; }
 .price-card dt { color: var(--on-surface-variant); }
